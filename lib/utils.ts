@@ -1,0 +1,293 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export function generateId(): string {
+  return Math.random().toString(36).substring(2, 15);
+}
+
+export function formatDate(date: Date): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+// Convert human-readable reference to USFM format
+// e.g., "John 3:16" -> "JHN.3.16", "Genesis 1:1-3" -> "GEN.1.1-3"
+export function toUSFMReference(humanRef: string): string | null {
+  const bookMap: Record<string, string> = {
+    genesis: "GEN",
+    gen: "GEN",
+    exodus: "EXO",
+    exo: "EXO",
+    ex: "EXO",
+    leviticus: "LEV",
+    lev: "LEV",
+    numbers: "NUM",
+    num: "NUM",
+    deuteronomy: "DEU",
+    deu: "DEU",
+    deut: "DEU",
+    joshua: "JOS",
+    jos: "JOS",
+    judges: "JDG",
+    jdg: "JDG",
+    ruth: "RUT",
+    rut: "RUT",
+    "1 samuel": "1SA",
+    "1samuel": "1SA",
+    "1sa": "1SA",
+    "2 samuel": "2SA",
+    "2samuel": "2SA",
+    "2sa": "2SA",
+    "1 kings": "1KI",
+    "1kings": "1KI",
+    "1ki": "1KI",
+    "2 kings": "2KI",
+    "2kings": "2KI",
+    "2ki": "2KI",
+    "1 chronicles": "1CH",
+    "1chronicles": "1CH",
+    "1ch": "1CH",
+    "2 chronicles": "2CH",
+    "2chronicles": "2CH",
+    "2ch": "2CH",
+    ezra: "EZR",
+    ezr: "EZR",
+    nehemiah: "NEH",
+    neh: "NEH",
+    esther: "EST",
+    est: "EST",
+    job: "JOB",
+    psalms: "PSA",
+    psalm: "PSA",
+    psa: "PSA",
+    ps: "PSA",
+    proverbs: "PRO",
+    pro: "PRO",
+    prov: "PRO",
+    ecclesiastes: "ECC",
+    ecc: "ECC",
+    "song of solomon": "SNG",
+    "song of songs": "SNG",
+    "songs": "SNG",
+    sng: "SNG",
+    isaiah: "ISA",
+    isa: "ISA",
+    jeremiah: "JER",
+    jer: "JER",
+    lamentations: "LAM",
+    lam: "LAM",
+    ezekiel: "EZK",
+    ezk: "EZK",
+    eze: "EZK",
+    daniel: "DAN",
+    dan: "DAN",
+    hosea: "HOS",
+    hos: "HOS",
+    joel: "JOL",
+    jol: "JOL",
+    amos: "AMO",
+    amo: "AMO",
+    obadiah: "OBA",
+    oba: "OBA",
+    jonah: "JON",
+    jon: "JON",
+    micah: "MIC",
+    mic: "MIC",
+    nahum: "NAM",
+    nam: "NAM",
+    habakkuk: "HAB",
+    hab: "HAB",
+    zephaniah: "ZEP",
+    zep: "ZEP",
+    haggai: "HAG",
+    hag: "HAG",
+    zechariah: "ZEC",
+    zec: "ZEC",
+    malachi: "MAL",
+    mal: "MAL",
+    matthew: "MAT",
+    mat: "MAT",
+    matt: "MAT",
+    mark: "MRK",
+    mrk: "MRK",
+    luke: "LUK",
+    luk: "LUK",
+    john: "JHN",
+    jhn: "JHN",
+    jn: "JHN",
+    acts: "ACT",
+    act: "ACT",
+    romans: "ROM",
+    rom: "ROM",
+    "1 corinthians": "1CO",
+    "1corinthians": "1CO",
+    "1co": "1CO",
+    "1cor": "1CO",
+    "2 corinthians": "2CO",
+    "2corinthians": "2CO",
+    "2co": "2CO",
+    "2cor": "2CO",
+    galatians: "GAL",
+    gal: "GAL",
+    ephesians: "EPH",
+    eph: "EPH",
+    philippians: "PHP",
+    php: "PHP",
+    phil: "PHP",
+    colossians: "COL",
+    col: "COL",
+    "1 thessalonians": "1TH",
+    "1thessalonians": "1TH",
+    "1th": "1TH",
+    "2 thessalonians": "2TH",
+    "2thessalonians": "2TH",
+    "2th": "2TH",
+    "1 timothy": "1TI",
+    "1timothy": "1TI",
+    "1ti": "1TI",
+    "1tim": "1TI",
+    "2 timothy": "2TI",
+    "2timothy": "2TI",
+    "2ti": "2TI",
+    "2tim": "2TI",
+    titus: "TIT",
+    tit: "TIT",
+    philemon: "PHM",
+    phm: "PHM",
+    hebrews: "HEB",
+    heb: "HEB",
+    james: "JAS",
+    jas: "JAS",
+    "1 peter": "1PE",
+    "1peter": "1PE",
+    "1pe": "1PE",
+    "1pet": "1PE",
+    "2 peter": "2PE",
+    "2peter": "2PE",
+    "2pe": "2PE",
+    "2pet": "2PE",
+    "1 john": "1JN",
+    "1john": "1JN",
+    "1jn": "1JN",
+    "2 john": "2JN",
+    "2john": "2JN",
+    "2jn": "2JN",
+    "3 john": "3JN",
+    "3john": "3JN",
+    "3jn": "3JN",
+    jude: "JUD",
+    jud: "JUD",
+    revelation: "REV",
+    rev: "REV",
+  };
+
+  // Parse reference like "John 3:16" or "1 John 1:9" or "Genesis 1:1-3"
+  const match = humanRef
+    .toLowerCase()
+    .trim()
+    .match(/^(\d?\s*[a-z]+)\s+(\d+):(\d+)(?:-(\d+))?$/i);
+
+  if (!match) return null;
+
+  const [, bookName, chapter, verseStart, verseEnd] = match;
+  const normalizedBook = bookName.replace(/\s+/g, " ").trim().toLowerCase();
+  const usfmBook = bookMap[normalizedBook];
+
+  if (!usfmBook) return null;
+
+  if (verseEnd) {
+    return `${usfmBook}.${chapter}.${verseStart}-${verseEnd}`;
+  }
+  return `${usfmBook}.${chapter}.${verseStart}`;
+}
+
+// Convert USFM to human-readable
+export function fromUSFMReference(usfm: string): string {
+  const reverseBookMap: Record<string, string> = {
+    GEN: "Genesis",
+    EXO: "Exodus",
+    LEV: "Leviticus",
+    NUM: "Numbers",
+    DEU: "Deuteronomy",
+    JOS: "Joshua",
+    JDG: "Judges",
+    RUT: "Ruth",
+    "1SA": "1 Samuel",
+    "2SA": "2 Samuel",
+    "1KI": "1 Kings",
+    "2KI": "2 Kings",
+    "1CH": "1 Chronicles",
+    "2CH": "2 Chronicles",
+    EZR: "Ezra",
+    NEH: "Nehemiah",
+    EST: "Esther",
+    JOB: "Job",
+    PSA: "Psalms",
+    PRO: "Proverbs",
+    ECC: "Ecclesiastes",
+    SNG: "Song of Solomon",
+    ISA: "Isaiah",
+    JER: "Jeremiah",
+    LAM: "Lamentations",
+    EZK: "Ezekiel",
+    DAN: "Daniel",
+    HOS: "Hosea",
+    JOL: "Joel",
+    AMO: "Amos",
+    OBA: "Obadiah",
+    JON: "Jonah",
+    MIC: "Micah",
+    NAM: "Nahum",
+    HAB: "Habakkuk",
+    ZEP: "Zephaniah",
+    HAG: "Haggai",
+    ZEC: "Zechariah",
+    MAL: "Malachi",
+    MAT: "Matthew",
+    MRK: "Mark",
+    LUK: "Luke",
+    JHN: "John",
+    ACT: "Acts",
+    ROM: "Romans",
+    "1CO": "1 Corinthians",
+    "2CO": "2 Corinthians",
+    GAL: "Galatians",
+    EPH: "Ephesians",
+    PHP: "Philippians",
+    COL: "Colossians",
+    "1TH": "1 Thessalonians",
+    "2TH": "2 Thessalonians",
+    "1TI": "1 Timothy",
+    "2TI": "2 Timothy",
+    TIT: "Titus",
+    PHM: "Philemon",
+    HEB: "Hebrews",
+    JAS: "James",
+    "1PE": "1 Peter",
+    "2PE": "2 Peter",
+    "1JN": "1 John",
+    "2JN": "2 John",
+    "3JN": "3 John",
+    JUD: "Jude",
+    REV: "Revelation",
+  };
+
+  const parts = usfm.split(".");
+  if (parts.length < 3) return usfm;
+
+  const book = reverseBookMap[parts[0]] || parts[0];
+  const chapter = parts[1];
+  const verse = parts.slice(2).join("-").replace("-", "-");
+
+  return `${book} ${chapter}:${verse}`;
+}
+
